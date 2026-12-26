@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فريق الهلال</title>
+<meta name="claude:search" content="موقع لفريق الهلال يعرض تشكيلة اللاعبين على ملعب مع أخبار الفريق، ويمكن إضافة أخبار جديدة. الألوان أبيض وذهبي وأزرق.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js");</script>
+<style>
+:root{
+  --bg:#ffffff;--card:#f3f6fd;--ink:#0b1f52;--blue:#0a3d9c;--blue2:#0d46ad;
+  --gold:#c9a227;--soft:#f3dc8a;
+  --shadow:0 14px 34px -14px rgba(10,61,156,.45);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#071230;--card:#0f1f4a;--ink:#f4f6ff;--shadow:0 14px 34px -14px rgba(0,0,0,.75)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#071230;--card:#0f1f4a;--ink:#f4f6ff;--shadow:0 14px 34px -14px rgba(0,0,0,.75)}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Cairo,Tahoma,sans-serif;line-height:1.7;overflow-x:hidden;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  transition:background-color .6s var(--ease),color .6s var(--ease);
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60vw 60vw at 100% 0%,rgba(10,61,156,.10),transparent 60%),
+    radial-gradient(55vw 55vw at 0% 100%,rgba(201,162,39,.12),transparent 60%);
+  transition:opacity .8s var(--ease);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{opacity:.55}}
+:root[data-theme="dark"] body::before{opacity:.55}
+
+/* ============ الهيدر ============ */
+header{
+  position:relative;overflow:hidden;text-align:center;color:#fff;
+  padding:34px 16px 30px;border-bottom:8px solid var(--gold);
+  background:linear-gradient(160deg,#0a3d9c 0%,#0b2f7a 55%,#072461 100%);
+  transition:background .8s var(--ease);
+}
+header::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);
+  background-size:250% 100%;
+  animation:sheen 6s var(--ease) infinite;
+}
+@keyframes sheen{0%{background-position:200% 0}60%,100%{background-position:-100% 0}}
+
+h1,h2{font-family:Lalezar,Cairo,sans-serif;font-weight:400;margin:0}
+h1{
+  font-size:clamp(2.4rem,10vw,3.4rem);line-height:1.25;letter-spacing:.5px;
+  background:linear-gradient(180deg,#fff 35%,var(--soft) 100%);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.35));
+  animation:titleIn .9s var(--ease) backwards;
+}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  h1{color:#fff;-webkit-text-fill-color:#fff}
+}
+@keyframes titleIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+
+header svg{
+  width:64px;height:64px;fill:var(--soft);
+  animation:crescentIn .8s var(--ease) backwards,
+            glow 3.6s ease-in-out 1s infinite;
+}
+@keyframes crescentIn{from{opacity:0;transform:scale(.4) rotate(-25deg)}to{opacity:1;transform:none}}
+@keyframes glow{
+  0%,100%{filter:drop-shadow(0 0 6px rgba(243,220,138,.5))}
+  50%{filter:drop-shadow(0 0 20px rgba(243,220,138,.95))}
+}
+
+/* ============ المحتوى ============ */
+main{position:relative;z-index:1;max-width:680px;margin:auto;padding:16px}
+
+h2{
+  font-size:1.9rem;margin:28px 0 12px;position:relative;
+  padding-inline-start:16px;letter-spacing:.3px;
+  transition:color .4s var(--ease),letter-spacing .4s var(--ease);
+}
+h2::before{
+  content:"";position:absolute;inset-inline-start:0;top:.16em;bottom:.16em;width:6px;
+  border-radius:99px;background:linear-gradient(180deg,var(--gold),var(--soft));
+  box-shadow:0 0 12px rgba(201,162,39,.55);
+  animation:barGrow .6s var(--ease) backwards;
+}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+h2:hover{letter-spacing:1.2px}
+
+/* ============ الملعب ============ */
+.pitch{
+  position:relative;overflow:hidden;
+  background:repeating-linear-gradient(0deg,#0a3d9c 0 70px,#0d46ad 70px 140px);
+  border:4px solid var(--gold);border-radius:20px;
+  padding:22px 6px;display:flex;flex-direction:column;gap:24px;
+  box-shadow:0 22px 48px -22px rgba(10,61,156,.75),inset 0 0 70px rgba(0,0,0,.22);
+  transition:box-shadow .5s var(--ease),transform .5s var(--ease);
+}
+.pitch:hover{box-shadow:0 28px 60px -22px rgba(10,61,156,.85),inset 0 0 70px rgba(0,0,0,.22)}
+.pitch::before{
+  content:"";position:absolute;inset:50% 0 auto;border-top:2px solid rgba(255,255,255,.4);
+}
+.pitch::after{
+  content:"";position:absolute;top:50%;left:50%;width:118px;height:118px;
+  border:2px solid rgba(255,255,255,.32);border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%);
+  animation:ring 4.5s ease-in-out infinite;
+}
+@keyframes ring{
+  0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.45}
+  50%{transform:translate(-50%,-50%) scale(1.07);opacity:.85}
+}
+
+.row{display:flex;justify-content:space-around;gap:8px;position:relative}
+.row:nth-child(1) .p{animation-delay:.05s}
+.row:nth-child(2) .p{animation-delay:.16s}
+.row:nth-child(3) .p{animation-delay:.27s}
+.row:nth-child(4) .p{animation-delay:.38s}
+
+.p{
+  text-align:center;color:#fff;min-width:104px;
+  transition:transform .35s var(--ease);
+  animation:riseIn .6s var(--ease) backwards;
+}
+@keyframes riseIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+
+.p b{
+  display:block;background:#fff;color:#0b1f52;white-space:nowrap;
+  border:3px solid var(--gold);border-radius:30px;padding:5px 14px;
+  box-shadow:0 8px 18px rgba(0,0,0,.28);
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease),
+             background .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease);
+}
+.p span{
+  color:var(--soft);font-size:.8rem;letter-spacing:.6px;opacity:.9;
+  transition:opacity .3s var(--ease),letter-spacing .3s var(--ease);
+}
+.p:hover{transform:translateY(-5px)}
+.p:hover b{background:linear-gradient(160deg,#fff,var(--soft));box-shadow:0 14px 26px rgba(0,0,0,.4)}
+.p:hover span{opacity:1;letter-spacing:1.6px}
+
+/* ============ الدكة ============ */
+#bench > p{
+  margin:8px 0;padding:12px 16px;border-radius:12px;
+  background:var(--card);border:2px dashed var(--gold);
+  opacity:.85;transition:opacity .4s var(--ease),transform .4s var(--ease);
+}
+#bench > p:hover{opacity:1;transform:translateY(-2px)}
+
+.sub{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  background:var(--card);border:2px solid var(--gold);border-radius:14px;
+  padding:10px 14px;margin:8px 0;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),
+             border-color .35s var(--ease),background .5s var(--ease);
+  animation:riseIn .5s var(--ease) backwards;
+}
+.sub:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--soft)}
+.sub b{flex:1;min-width:0;transition:color .3s var(--ease),background .4s var(--ease),padding .3s var(--ease)}
+
+.sub select{
+  font:inherit;font-size:.9rem;cursor:pointer;
+  border-radius:10px;padding:6px 10px;
+  background:var(--bg);color:var(--ink);border:2px solid var(--blue);
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease),background .4s var(--ease),transform .25s var(--ease);
+}
+.sub select:hover{transform:translateY(-1px);border-color:var(--gold)}
+.sub select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.25)}
+
+.sub button{padding:6px 14px;font-size:.85rem}
+
+/* ============================================================
+   ✨ شرارة اللاعب القادم من الأمنيات
+   ============================================================ */
+.sparkle{
+  position:relative;z-index:1;
+  animation:sparkGlow 2.2s ease-in-out infinite;
+}
+@keyframes sparkGlow{
+  0%,100%{
+    box-shadow:
+      0 0 8px 2px rgba(243,220,138,.65),
+      0 0 18px 5px rgba(201,162,39,.35),
+      0 8px 18px rgba(0,0,0,.28);
+  }
+  50%{
+    box-shadow:
+      0 0 16px 5px rgba(243,220,138,1),
+      0 0 34px 10px rgba(201,162,39,.65),
+      0 8px 18px rgba(0,0,0,.28);
+  }
+}
+.sparkle::before,.sparkle::after{
+  content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:2;
+}
+.sparkle::before{
+  width:10px;height:10px;top:-6px;inset-inline-end:-8px;
+  background:radial-gradient(circle,#fff 0%,#f3dc8a 45%,transparent 75%);
+  box-shadow:0 0 10px 2px rgba(243,220,138,1),0 0 20px 6px rgba(201,162,39,.6);
+  animation:sparkStar1 1.5s ease-in-out infinite;
+}
+.sparkle::after{
+  width:7px;height:7px;bottom:-4px;inset-inline-start:-6px;
+  background:radial-gradient(circle,#fff 0%,#ffd966 45%,transparent 75%);
+  box-shadow:0 0 8px 2px rgba(255,217,102,1),0 0 16px 5px rgba(201,162,39,.55);
+  animation:sparkStar2 1.3s ease-in-out infinite;
+}
+@keyframes sparkStar1{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.4)}}
+@keyframes sparkStar2{0%,100%{opacity:1;transform:scale(1.2)}50%{opacity:.25;transform:scale(.6)}}
+
+.sub b.sparkle{
+  background:linear-gradient(160deg,rgba(243,220,138,.28),rgba(243,220,138,.10));
+  border-radius:8px;padding:3px 10px;
+}
+.pitch .p b.sparkle{background:#fff;border-color:var(--soft)}
+
+/* ============================================================
+   🚀 سوق الانتقالات (Transfermarkt style)
+   ============================================================ */
+#transfers{display:flex;flex-direction:column;gap:14px}
+
+.tr-empty{
+  margin:6px 0;padding:20px 16px;border-radius:16px;text-align:center;
+  background:var(--card);border:2px dashed var(--gold);
+  color:var(--ink);opacity:.85;font-size:.95rem;
+  transition:opacity .4s var(--ease),transform .4s var(--ease),border-color .4s var(--ease);
+  animation:riseIn .5s var(--ease) backwards;
+}
+.tr-empty:hover{opacity:1;transform:translateY(-3px);border-color:var(--soft)}
+
+.transfer{
+  position:relative;overflow:hidden;
+  background:var(--card);border:2px solid var(--gold);border-radius:18px;
+  padding:16px 16px 14px;
+  box-shadow:0 12px 28px -18px rgba(10,61,156,.7);
+  animation:trIn .55s var(--ease) backwards;
+  animation-delay:calc(var(--i,0) * 80ms);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease);
+}
+@keyframes trIn{
+  from{opacity:0;transform:translateY(18px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+.transfer:hover{
+  transform:translateY(-4px);
+  box-shadow:0 22px 44px -18px rgba(10,61,156,.85);
+  border-color:var(--soft);
+}
+
+.transfer::before{
+  content:"";position:absolute;inset:0 0 auto;height:4px;
+  background:linear-gradient(90deg,var(--gold),var(--soft),var(--gold));
+  background-size:200% 100%;
+  animation:trBar 3s linear infinite;
+}
+@keyframes trBar{to{background-position:-200% 0}}
+
+.tr-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:12px;flex-wrap:wrap;
+}
+.tr-name{
+  font-weight:700;font-size:1.05rem;letter-spacing:.2px;
+  display:inline-flex;align-items:center;gap:2px;
+}
+.tr-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  margin-inline-start:6px;vertical-align:middle;
+  background:radial-gradient(circle,#fff,var(--gold));
+  box-shadow:0 0 8px 2px rgba(201,162,39,.9);
+  animation:trDot 1.4s ease-in-out infinite;
+}
+@keyframes trDot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+
+.tr-meta{
+  font-size:.78rem;opacity:.85;padding:3px 11px;border-radius:99px;
+  background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.45);
+  white-space:nowrap;transition:opacity .3s var(--ease),background .3s var(--ease);
+}
+.transfer:hover .tr-meta{opacity:1;background:rgba(201,162,39,.26)}
+
+/* ============ شعارات الأندية الأصلية ============ */
+.tr-flow{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:8px;
+}
+.tr-club{
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;
+}
+
+.tr-crest{
+  width:56px;height:60px;
+  display:grid;place-items:center;
+  background:#fff;
+  border-radius:12px;
+  padding:4px;
+  border:2px solid rgba(201,162,39,.35);
+  box-shadow:0 8px 18px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .38s var(--ease),box-shadow .38s var(--ease),border-color .38s var(--ease);
+  position:relative;
+  overflow:hidden;
+}
+.tr-crest svg{
+  width:100%;height:100%;display:block;
+  transition:transform .5s var(--ease);
+}
+.tr-crest::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);
+  background-size:250% 100%;
+  background-position:200% 0;
+  pointer-events:none;
+  transition:background-position .8s var(--ease);
+}
+.transfer:hover .tr-crest{
+  transform:translateY(-4px) scale(1.06);
+  box-shadow:0 14px 26px -10px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.9);
+  border-color:var(--gold);
+}
+.transfer:hover .tr-crest::after{background-position:-100% 0}
+.transfer:hover .tr-crest svg{transform:scale(1.04)}
+
+.tr-club span{
+  font-size:.8rem;opacity:.85;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:100%;
+  transition:opacity .3s var(--ease),color .3s var(--ease);
+}
+.transfer:hover .tr-club span{opacity:1}
+
+.tr-club.new .tr-crest{
+  border-color:var(--gold);
+  box-shadow:
+    0 0 0 0 rgba(201,162,39,.55),
+    0 10px 20px -10px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.9);
+  animation:trPulse 2.4s ease-in-out infinite;
+}
+@keyframes trPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.55),0 10px 20px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9)}
+  50%{box-shadow:0 0 0 9px rgba(201,162,39,0),0 10px 20px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9)}
+}
+
+.tr-arrow{position:relative;width:78px;height:34px;flex:none}
+.tr-arrow::before{
+  content:"";position:absolute;left:10px;right:6px;top:50%;height:2px;
+  transform:translateY(-50%);
+  background:linear-gradient(90deg,var(--gold),var(--soft));
+  border-radius:99px;opacity:.9;
+}
+.tr-arrow::after{
+  content:"";position:absolute;left:0;top:50%;
+  transform:translateY(-50%);
+  width:0;height:0;
+  border-top:7px solid transparent;
+  border-bottom:7px solid transparent;
+  border-right:8px solid var(--gold);
+  filter:drop-shadow(0 0 6px rgba(201,162,39,.7));
+}
+.tr-arrow i{
+  position:absolute;top:50%;right:8px;
+  width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle,#fff,var(--soft));
+  box-shadow:0 0 10px 3px rgba(243,220,138,.95);
+  transform:translateY(-50%);
+  animation:trBall 1.9s var(--ease) infinite;
+}
+@keyframes trBall{
+  0%{right:8px;opacity:0}
+  12%{opacity:1}
+  88%{opacity:1}
+  100%{right:calc(100% - 14px);opacity:0}
+}
+
+.tr-foot{
+  margin-top:12px;padding-top:10px;
+  border-top:1px dashed rgba(201,162,39,.45);
+  display:flex;align-items:center;gap:8px;font-size:.78rem;
+}
+.tr-foot > span{opacity:.8;white-space:nowrap}
+.tr-bar{
+  flex:1;height:7px;border-radius:99px;overflow:hidden;
+  background:rgba(10,61,156,.14);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.15);
+}
+.tr-bar i{
+  display:block;height:100%;width:var(--v,0%);
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--gold),var(--soft));
+  box-shadow:0 0 10px rgba(201,162,39,.7);
+  transform-origin:right center;
+  animation:trFill .9s var(--ease) backwards;
+  animation-delay:calc(var(--i,0) * 80ms + 200ms);
+}
+@keyframes trFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tr-foot b{color:var(--gold);font-weight:700;min-width:2ch;text-align:center}
+
+/* ============ الأزرار والحقول ============ */
+button{
+  font:inherit;border-radius:12px;padding:10px 18px;border:0;cursor:pointer;
+  font-weight:700;color:#0b1f52;
+  background:linear-gradient(145deg,var(--gold),#b08d1d);
+  box-shadow:0 8px 18px -8px rgba(201,162,39,.9);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease),
+             filter .25s var(--ease),opacity .3s var(--ease),background .4s var(--ease);
+}
+button:hover:not(:disabled){
+  transform:translateY(-2px);filter:brightness(1.07);
+  box-shadow:0 14px 26px -10px rgba(201,162,39,.95);
+}
+button:active:not(:disabled){transform:translateY(0) scale(.96);box-shadow:0 4px 10px -6px rgba(201,162,39,.9)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;filter:grayscale(.35)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+input{
+  font:inherit;flex:1;min-width:0;border-radius:12px;padding:11px 15px;
+  border:2px solid var(--blue);background:var(--bg);color:var(--ink);
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease),
+             background .5s var(--ease),transform .3s var(--ease);
+}
+input::placeholder{color:var(--ink);opacity:.45;transition:opacity .3s var(--ease)}
+input:hover{border-color:var(--gold)}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(201,162,39,.25);transform:translateY(-1px)}
+input:focus::placeholder{opacity:.25}
+
+.add{display:flex;gap:10px;margin:14px 0}
+
+/* ============ الأخبار ============ */
+#msg{min-height:1.7em;margin:0;opacity:.8;transition:opacity .4s var(--ease),color .4s var(--ease)}
+
+.news{
+  background:var(--card);border-radius:14px;
+  border-inline-start:5px solid var(--gold);
+  padding:12px 16px;margin:10px 0;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  overflow-wrap:anywhere;
+  transition:transform .32s var(--ease),box-shadow .32s var(--ease),
+             border-color .32s var(--ease),background .5s var(--ease);
+  animation:slideUp .45s var(--ease) backwards;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.news:hover{
+  transform:translateY(-3px);box-shadow:var(--shadow);
+  border-inline-start-color:var(--soft);
+}
+.news span{transition:letter-spacing .3s var(--ease)}
+.news:hover span{letter-spacing:.3px}
+.news button{
+  background:none;color:var(--ink);opacity:.6;padding:4px 10px;
+  font-size:.85rem;box-shadow:none;border-radius:9px;
+  transition:opacity .3s var(--ease),background .3s var(--ease),transform .25s var(--ease),color .3s var(--ease);
+}
+.news button:hover{opacity:1;background:rgba(201,162,39,.18);transform:scale(1.06);box-shadow:none}
+
+/* ============ إكس أو ============ */
+.center{text-align:center}
+#state{
+  font-weight:700;letter-spacing:.3px;
+  transition:color .35s var(--ease);
+  will-change:transform;
+}
+
+#board{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  max-width:300px;margin:14px auto;padding:8px;
+  background:linear-gradient(145deg,var(--gold),#a8871c);
+  border-radius:18px;box-shadow:var(--shadow);
+  animation:riseIn .6s var(--ease) backwards;
+}
+#board button{
+  aspect-ratio:1;padding:0;font-size:2.4rem;font-weight:700;opacity:1;
+  border-radius:12px;background:var(--bg);color:var(--ink);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);
+  transition:transform .22s var(--ease),background .3s var(--ease),
+             color .3s var(--ease),box-shadow .25s var(--ease);
+}
+#board button:hover:not(:disabled){
+  transform:scale(1.05);background:var(--card);
+  box-shadow:0 8px 18px -8px rgba(0,0,0,.5);filter:none;
+}
+#board button:active:not(:disabled){transform:scale(.94)}
+
+/* ============ المباريات — مع الشعارات الأصلية ============ */
+.match{
+  background:var(--card);border:2px solid var(--gold);border-radius:18px;
+  margin:16px 0;text-align:center;overflow:hidden;
+  transition:transform .38s var(--ease),box-shadow .38s var(--ease),
+             border-color .38s var(--ease),background .5s var(--ease);
+  animation:riseIn .55s var(--ease) backwards;
+}
+.match:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--soft)}
+.match h3{
+  margin:0;font-size:1rem;color:#fff;padding:8px;letter-spacing:.6px;
+  background:linear-gradient(90deg,var(--blue),var(--blue2),var(--blue));
+  background-size:200% 100%;
+  transition:background-position .6s var(--ease);
+}
+.match:hover h3{background-position:100% 0}
+.match p{margin:8px 14px;font-size:.95rem}
+
+.vs{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;padding:16px 8px;gap:8px;
+}
+.team{
+  display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:700;
+  transition:transform .35s var(--ease);
+}
+
+/* حاوية شعار الفريق في المباراة */
+.team .crest{
+  width:64px;height:70px;
+  display:grid;place-items:center;
+  background:#fff;
+  border-radius:14px;
+  padding:5px;
+  border:2px solid rgba(201,162,39,.45);
+  box-shadow:0 10px 22px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.9);
+  position:relative;overflow:hidden;
+  transition:transform .38s var(--ease),box-shadow .38s var(--ease),border-color .38s var(--ease);
+}
+.team .crest svg{
+  width:100%;height:100%;display:block;
+  transition:transform .5s var(--ease);
+}
+.team .crest::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);
+  background-size:250% 100%;
+  background-position:200% 0;
+  pointer-events:none;
+  transition:background-position .8s var(--ease);
+}
+.team:hover .crest{
+  transform:translateY(-4px) scale(1.07);
+  box-shadow:0 16px 30px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.9);
+  border-color:var(--gold);
+}
+.team:hover .crest::after{background-position:-100% 0}
+.team:hover .crest svg{transform:scale(1.05)}
+
+/* اسم الفريق */
+.team .tname{
+  font-size:.92rem;letter-spacing:.3px;
+  transition:letter-spacing .3s var(--ease),color .3s var(--ease);
+}
+.team:hover .tname{letter-spacing:1.2px;color:var(--blue)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .team:hover .tname{color:var(--soft)}}
+:root[data-theme="dark"] .team:hover .tname{color:var(--soft)}
+
+/* احتياطي لو فشل تحميل الشعار */
+.team .crest .fallback{
+  width:100%;height:100%;display:grid;place-items:center;
+  font:400 1.9rem/1 Lalezar,Cairo,sans-serif;color:#fff;
+  background:var(--c,#5a6a8a);
+  clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%);
+  border-top:5px solid var(--gold);
+}
+/* الأنماط القديمة (احتياطي) */
+.team i{
+  width:58px;height:66px;display:grid;place-items:center;
+  font:400 2rem/1 Lalezar,Cairo,sans-serif;color:#fff;background:var(--c);
+  clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%);
+  border-top:6px solid var(--gold);
+}
+
+.score{
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  font:400 2.6rem Lalezar,Cairo,sans-serif;color:var(--gold);
+  transition:transform .35s var(--ease),text-shadow .35s var(--ease);
+}
+.match:hover .score{transform:scale(1.06);text-shadow:0 0 18px rgba(201,162,39,.5)}
+.score b{font-weight:400}
+
+/* ============ الأمنيات ============ */
+.wish{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wish button{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:var(--card);color:var(--ink);border:2px solid var(--gold);
+  opacity:1;padding:13px 10px;box-shadow:none;font-weight:700;
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease),
+             background .4s var(--ease),border-color .3s var(--ease);
+}
+.wish button:hover{
+  transform:translateY(-4px) scale(1.025);
+  box-shadow:0 16px 30px -14px rgba(201,162,39,.85);
+  border-color:var(--soft);filter:none;
+  background:linear-gradient(160deg,rgba(243,220,138,.35),var(--card));
+}
+.wish button:active{transform:translateY(-1px) scale(.98)}
+.wish small{
+  display:block;font-weight:400;font-size:.8rem;opacity:.72;
+  transition:opacity .3s var(--ease),color .3s var(--ease);
+}
+.wish button:hover small{opacity:1;color:var(--blue)}
+
+/* ============ نافذة التوقيع ============ */
+#scene{
+  border:4px solid var(--gold);border-radius:22px;color:#fff;text-align:center;
+  width:min(92vw,380px);padding:22px;
+  background:linear-gradient(160deg,#0a3d9c,#07235c);
+  box-shadow:0 34px 70px -22px rgba(0,0,0,.8);
+  opacity:1;transform:none;
+  transition:opacity .35s var(--ease),transform .35s var(--ease),
+             overlay .35s allow-discrete,display .35s allow-discrete;
+}
+@starting-style{#scene[open]{opacity:0;transform:scale(.86) translateY(18px)}}
+#scene::backdrop{
+  background:rgba(0,0,0,.72);backdrop-filter:blur(4px);
+  transition:background .35s var(--ease),backdrop-filter .35s var(--ease);
+}
+@starting-style{#scene[open]::backdrop{background:rgba(0,0,0,0);backdrop-filter:blur(0)}}
+
+.shirt{
+  width:170px;height:170px;margin:auto;background:#fff;color:#0a3d9c;
+  clip-path:polygon(25% 0,40% 0,50% 10%,60% 0,75% 0,100% 22%,86% 40%,78% 33%,78% 100%,22% 100%,22% 33%,14% 40%,0 22%);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font-weight:700;font-size:.9rem;animation:pop .6s var(--ease) both;
+  position:relative;
+}
+.shirt b{
+  font:400 2.6rem/1.15 Lalezar,Cairo,sans-serif;color:#c9a227;
+  text-shadow:0 3px 0 rgba(201,162,39,.25);
+}
+.paper{
+  background:#fff;color:#0b1f52;border-radius:10px;padding:10px;margin:14px 0;
+  box-shadow:0 10px 24px -12px rgba(0,0,0,.6);
+}
+.sign{
+  font:400 1.8rem Lalezar,Cairo,sans-serif;
+  border-bottom:2px solid #c9a227;
+  clip-path:inset(0 0 0 100%);animation:write 1.6s .8s forwards;
+}
+.done{opacity:0;animation:pop .5s 2.5s forwards;font-weight:700;letter-spacing:.3px}
+
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes write{to{clip-path:inset(0)}}
+
+/* ============ زر الصوت ============ */
+.mute{
+  position:absolute;top:14px;inset-inline-start:14px;z-index:3;
+  padding:6px 10px;font-size:1.1rem;line-height:1;min-width:unset;
+  background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.28);
+  color:#fff;border-radius:12px;box-shadow:none;filter:none;
+  transition:background .25s var(--ease),transform .25s var(--ease),opacity .25s var(--ease);
+}
+.mute:hover{background:rgba(255,255,255,.24);transform:scale(1.08);filter:none;box-shadow:none}
+.mute:active{transform:scale(.94)}
+.mute.muted{opacity:.5}
+
+/* ============ الظهور عند التمرير ============ */
+.js .reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity .7s var(--ease),transform .7s var(--ease);
+}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ============ تقليل الحركة ============ */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-delay:0ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .js .reveal{opacity:1;transform:none}
+}
+
+/* ============ موبايل ============ */
+@media(max-width:420px){
+  .tr-arrow{width:58px}
+  .tr-crest{width:46px;height:50px;padding:3px;border-radius:10px}
+  .tr-club span{font-size:.72rem}
+  .tr-name{font-size:.98rem}
+  .tr-meta{font-size:.72rem;padding:2px 9px}
+  .team .crest{width:52px;height:58px;padding:4px;border-radius:12px}
+  .team .tname{font-size:.84rem}
+  .score{font-size:2.1rem}
+}
+</style>
+</head>
+<body>
+<header>
+<button id="muteBtn" class="mute" aria-label="تشغيل/إيقاف الصوت" aria-pressed="false">🔊</button>
+<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 6a45 45 0 1 0 30 68A38 38 0 0 1 62 6z"/></svg>
+<h1>فريق الهلال</h1>
+</header>
+<main>
+<h2>التشكيلة</h2>
+<div class="pitch">
+<div class="row"><div class="p"><b>خالد أيمن</b><span>هجوم</span></div></div>
+<div class="row"><div class="p"><b>يوسف هشام</b><span>جوكر</span></div><div class="p"><b>محمد عوض</b><span>وسط</span></div></div>
+<div class="row"><div class="p"><b>البندراوي</b><span>مدافع</span></div><div class="p"><b>يوسف مصطفى</b><span>مدافع</span></div></div>
+<div class="row"><div class="p"><b>براء</b><span>حارس</span></div></div>
+</div>
+<h2>الدكة</h2>
+<div id="bench"></div>
+<h2>أخبار الفريق</h2>
+<div class="add"><input id="text" maxlength="200" placeholder="اكتب خبر جديد" aria-label="خبر جديد"><button id="btn" disabled>أضف الخبر</button></div>
+<p id="msg" role="status">جاري تحميل الأخبار…</p>
+<div id="added"></div>
+<div class="news">البندراوي يبحث عن الفرحة</div>
+<div class="news">محمد عوض مسحوبين عليه</div>
+<div class="news">براء يعد الجماهير بفك الجمطة</div>
+<h2>إكس أو ضد الذكاء الاصطناعي</h2>
+<p class="center" id="state" role="status"></p>
+<div id="board" dir="ltr"></div>
+<div class="center"><button id="again">العب من جديد</button></div>
+
+<h2>نتائج مباريات الهلال</h2>
+
+<div class="match">
+  <h3>المباراة الأولى</h3>
+  <div class="vs">
+    <div class="team">
+      <span class="crest" data-club="الهلال" role="img" aria-label="شعار الهلال"></span>
+      <span class="tname">الهلال</span>
+    </div>
+    <div class="score">ضد</div>
+    <div class="team">
+      <span class="crest" data-club="النصر" role="img" aria-label="شعار النصر"></span>
+      <span class="tname">النصر</span>
+    </div>
+  </div>
+  <p>لُعب منها 5 دقائق فقط</p>
+</div>
+
+<div class="match">
+  <h3>المباراة الثانية</h3>
+  <div class="vs">
+    <div class="team">
+      <span class="crest" data-club="الهلال" role="img" aria-label="شعار الهلال"></span>
+      <span class="tname">الهلال</span>
+    </div>
+    <div class="score"><b>2</b><b>-</b><b>1</b></div>
+    <div class="team">
+      <span class="crest" data-club="ريال مدريد" role="img" aria-label="شعار ريال مدريد"></span>
+      <span class="tname">ريال مدريد</span>
+    </div>
+  </div>
+  <p>أهداف الهلال: خالد، وهدف عكسي من أدهم أيمن</p>
+  <p>هدف ريال مدريد: أمير عبدالله</p>
+</div>
+
+<div class="match">
+  <h3>المباراة الثالثة والأخيرة</h3>
+  <div class="vs">
+    <div class="team">
+      <span class="crest" data-club="الهلال" role="img" aria-label="شعار الهلال"></span>
+      <span class="tname">الهلال</span>
+    </div>
+    <div class="score"><b>2</b><b>-</b><b>4</b></div>
+    <div class="team">
+      <span class="crest" data-club="برشلونة" role="img" aria-label="شعار برشلونة"></span>
+      <span class="tname">برشلونة</span>
+    </div>
+  </div>
+  <p>أهداف الهلال: خالد، يوسف هشام</p>
+  <p>أهداف برشلونة: مصطفى خطابي (هدفين)، عبدالله عصام، يوسف طلال</p>
+</div>
+
+<h2>الأمنيات</h2>
+<p>اختار لاعب تتمناه في الهلال.</p>
+<div id="wishes"></div>
+
+<h2>سوق الانتقالات</h2>
+<p>كل لاعب وقّع مع الهلال، من ناديه القديم إلى الهلال.</p>
+<div id="transfers"></div>
+
+<dialog id="scene" aria-label="توقيع اللاعب"></dialog>
+</main>
+
+<!-- محرك الصوت والجسيمات -->
+<script>
+(function(){
+  'use strict';
+
+  var audioCtx = null;
+  var muted = false;
+  try { muted = localStorage.getItem('hilal:muted') === '1'; } catch(e) {}
+
+  function getAudio(){
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch(e) { return null; }
+  }
+
+  function tone(freq, dur, type, vol, delay){
+    if (muted) return;
+    var ctx = getAudio();
+    if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol == null ? 0.14 : vol, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.06);
+    } catch(e) {}
+  }
+
+  window.SFX = {
+    click: function(){ tone(700, 0.07, 'sine', 0.055); },
+    sign: function(){
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function(f, i){
+        tone(f, 0.4, 'triangle', 0.11, i * 0.085);
+      });
+      tone(2093, 0.7, 'sine', 0.045, 0.42);
+    },
+    news: function(){
+      tone(880, 0.10, 'triangle', 0.09);
+      tone(1174.66, 0.16, 'triangle', 0.09, 0.07);
+    },
+    move: function(){ tone(540, 0.08, 'square', 0.045); },
+    ai:   function(){ tone(380, 0.11, 'square', 0.045); },
+    win: function(){
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function(f, i){
+        tone(f, 0.30, 'triangle', 0.12, i * 0.07);
+      });
+    },
+    lose: function(){
+      [415, 330, 262].forEach(function(f, i){
+        tone(f, 0.34, 'sawtooth', 0.075, i * 0.12);
+      });
+    },
+    draw: function(){
+      tone(500, 0.18, 'sine', 0.10);
+      tone(500, 0.18, 'sine', 0.10, 0.16);
+    }
+  };
+
+  var canvas = document.createElement('canvas');
+  canvas.className = 'fx-canvas';
+  canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:99999;';
+  var ctx = canvas.getContext('2d');
+  var dpr = 1;
+
+  function sizeCanvas(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth, h = window.innerHeight;
+    canvas.width  = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width  = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var COLORS = ['#c9a227','#f3dc8a','#e8c547','#0a3d9c','#0d46ad','#ffffff','#ffd966','#ffe38a'];
+  var particles = [];
+  var rafId = null;
+
+  function spawnBurst(x, y, count, spread){
+    spread = spread || 9;
+    for (var i = 0; i < count; i++){
+      var ang = Math.random() * Math.PI * 2;
+      var spd = 2 + Math.random() * spread;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 4,
+        size: 4 + Math.random() * 8,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        life: 1,
+        decay: 0.008 + Math.random() * 0.014,
+        rot: Math.random() * Math.PI * 2,
+        rotV: (Math.random() - 0.5) * 0.35,
+        shape: Math.random() < 0.4 ? 'c' : 'r',
+        drift: (Math.random() - 0.5) * 0.18
+      });
+    }
+    if (!rafId) tick();
+  }
+
+  function tick(){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    for (var i = particles.length - 1; i >= 0; i--){
+      var p = particles[i];
+      p.vy += 0.32;
+      p.vx *= 0.988;
+      p.vx += p.drift;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.rotV;
+      p.life -= p.decay;
+
+      if (p.life <= 0 || p.y > window.innerHeight + 60){
+        particles.splice(i, 1);
+        continue;
+      }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+
+      if (p.shape === 'c'){
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size * 0.5, -p.size * 0.35, p.size, p.size * 0.7);
+      }
+      ctx.restore();
+    }
+
+    if (particles.length){
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = null;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  window.FX = {
+    burst: spawnBurst,
+    clear: function(){
+      particles.length = 0;
+      if (rafId){ cancelAnimationFrame(rafId); rafId = null; }
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  };
+
+  var dialog = document.getElementById('scene');
+  if (dialog) dialog.appendChild(canvas);
+  else document.body.appendChild(canvas);
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas, { passive: true });
+
+  var muteBtn = document.getElementById('muteBtn');
+  function updateMuteUI(){
+    if (!muteBtn) return;
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.classList.toggle('muted', muted);
+    muteBtn.setAttribute('aria-pressed', String(muted));
+  }
+  updateMuteUI();
+  if (muteBtn){
+    muteBtn.addEventListener('click', function(){
+      muted = !muted;
+      try { localStorage.setItem('hilal:muted', muted ? '1' : '0'); } catch(e) {}
+      updateMuteUI();
+      if (!muted) SFX.click();
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('button');
+    if (b && b.id !== 'muteBtn') SFX.click();
+  }, true);
+
+  document.addEventListener('signed', function(){
+    SFX.sign();
+    setTimeout(function(){
+      var shirt = document.querySelector('#scene .shirt');
+      var cx = window.innerWidth / 2;
+      var cy = window.innerHeight / 2;
+      if (shirt){
+        var r = shirt.getBoundingClientRect();
+        cx = r.left + r.width / 2;
+        cy = r.top + r.height / 2;
+      }
+      spawnBurst(cx, cy, 110, 11);
+      setTimeout(function(){ spawnBurst(cx - 70, cy - 30, 42, 8); }, 160);
+      setTimeout(function(){ spawnBurst(cx + 70, cy - 30, 42, 8); }, 320);
+      setTimeout(function(){ spawnBurst(cx,      cy - 70, 32, 7); }, 480);
+    }, 420);
+  });
+
+  if (dialog){
+    dialog.addEventListener('close', function(){
+      setTimeout(function(){ window.FX.clear(); }, 60);
+    });
+  }
+})();
+</script>
+
+<!-- الأخبار -->
+<script>
+(async()=>{
+const $=id=>document.getElementById(id),msg=$("msg"),btn=$("btn"),input=$("text");
+const timer=setTimeout(()=>msg.textContent="الأخبار الجديدة لم تُحمّل بعد.",10000);
+const db=window.claude?await window.claude.use("db"):null;
+if(!db){clearTimeout(timer);msg.textContent="سجّل الدخول لرؤية الأخبار الجديدة وإضافتها.";return}
+const news=db.collection("news");
+btn.disabled=false;
+news.orderBy("at","desc").limit(100).onSnapshot(s=>{
+  clearTimeout(timer);msg.textContent="";
+  $("added").replaceChildren(...s.docs.map(d=>{
+    const row=document.createElement("div"),t=document.createElement("span"),x=document.createElement("button");
+    row.className="news";t.textContent=d.data().text;x.textContent="حذف";
+    x.onclick=async()=>{
+      if(x.textContent==="حذف"){x.textContent="تأكيد الحذف";return}
+      try{await news.doc(d.id).delete()}catch(e){msg.textContent="لا تملك صلاحية الحذف."}
+    };
+    row.append(t,x);return row;
+  }));
+},()=>{clearTimeout(timer);msg.textContent="تعذّر تحميل الأخبار. افتح الموقع من جديد."});
+
+const add=async()=>{
+  const text=input.value.trim();if(!text||btn.disabled)return;
+  btn.disabled=true;
+  try{
+    await news.doc("n"+Date.now()+Math.random().toString(36).slice(2,6)).set({text,at:Date.now()});
+    input.value="";
+    msg.textContent="تمت إضافة الخبر.";
+    if (window.SFX) SFX.news();
+    if (window.FX){
+      const r = input.getBoundingClientRect();
+      FX.burst(r.left + r.width / 2, r.top, 18, 6);
+    }
+  }
+  catch(e){msg.textContent="لم يُحفظ الخبر. ربما لا تملك صلاحية الإضافة."}
+  btn.disabled=false;
+};
+btn.onclick=add;
+input.onkeydown=e=>{if(e.key==="Enter")add()};
+})();
+</script>
+
+<!-- إكس أو -->
+<script>
+(()=>{
+const board=document.getElementById("board"),state=document.getElementById("state");
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let b,over,wait;
+
+const win=p=>L.some(l=>l.every(i=>b[i]===p));
+const free=()=>b.map((v,i)=>v?-1:i).filter(i=>i>=0);
+const cells=Array.from({length:9},(_,i)=>{const c=document.createElement("button");c.setAttribute("aria-label","خانة "+(i+1));c.onclick=()=>play(i);board.append(c);return c});
+const draw=()=>cells.forEach((c,i)=>c.textContent=b[i]);
+
+function setState(text){
+  state.textContent = text;
+  try {
+    state.animate(
+      [{transform:'scale(1.14)',opacity:0.55},{transform:'scale(1)',opacity:1}],
+      {duration:260,easing:'cubic-bezier(.22,.61,.36,1)'}
+    );
+  } catch(e){}
+}
+
+function end(){
+  const t=win("X")?"كسبت! 🎉":win("O")?"الذكاء الاصطناعي كسب":free().length?"":"تعادل";
+  if(t){
+    setState(t);
+    over=true;
+    if (window.SFX){
+      if (win("X")) SFX.win();
+      else if (win("O")) SFX.lose();
+      else SFX.draw();
+    }
+  }
+  return over;
+}
+
+function ai(){
+  const find=p=>free().find(i=>{b[i]=p;const w=win(p);b[i]="";return w});
+  const f=free();
+  let m=find("O")??find("X")??(!b[4]?4:f[Math.floor(Math.random()*f.length)]);
+  b[m]="O";draw();wait=null;
+  if (window.SFX) SFX.ai();
+  if(!end())setState("دورك (X)");
+}
+
+function play(i){
+  if(over||wait||b[i])return;
+  b[i]="X";draw();
+  if (window.SFX) SFX.move();
+  if(!end()){setState("الذكاء الاصطناعي بيفكر…");wait=setTimeout(ai,400)}
+}
+
+function reset(){
+  clearTimeout(wait);wait=null;over=false;
+  b=Array(9).fill("");draw();
+  setState("دورك (X)");
+}
+document.getElementById("again").onclick=reset;
+reset();
+})();
+</script>
+
+<!-- الأمنيات — شعارات الأندية الأصلية (SVG) -->
+<script>
+(()=>{
+const clubs={
+  "ريال مدريد":[["أحمد مصطفى",80,"وسط"],["أمير عبدالله",85,"مهاجم"],["أدهم",80,"مهاجم"],["كريم محمد",76,"مدافع"]],
+  "برشلونة":[["مصطفى خطابي",88,"وسط"],["عبدالله عصام",92,"مهاجم"],["يوسف طلال",90,"مهاجم"],["حازم خالد",89,"وسط"],["عبدالرحمن طارق",90,"حارس"]],
+  "الأهلي السعودي":[["أحمد تامر",95,"مهاجم"],["أحمد أمير",92,"وسط"],["شلاوي",90],["صلاح رامي",91],["سفيان",86]]
+};
+
+window.CRESTS = {
+
+  "ريال مدريد": `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ريال مدريد">
+    <path d="M22 40 Q50 4 78 40 L75 52 L25 52 Z" fill="#FEBE10" stroke="#00529F" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M25 40 L75 40 L75 52 L25 52 Z" fill="#FEBE10" stroke="#00529F" stroke-width="2"/>
+    <ellipse cx="50" cy="38" rx="14" ry="5" fill="#C8102E"/>
+    <rect x="47.5" y="1" width="5" height="14" fill="#FEBE10" stroke="#00529F" stroke-width="1.5"/>
+    <rect x="43" y="5" width="14" height="5" fill="#FEBE10" stroke="#00529F" stroke-width="1.5"/>
+    <circle cx="50" cy="5" r="4" fill="#FEBE10" stroke="#00529F" stroke-width="1.5"/>
+    <circle cx="50" cy="88" r="42" fill="#FEBE10" stroke="#00529F" stroke-width="3"/>
+    <circle cx="50" cy="88" r="37" fill="#ffffff"/>
+    <circle cx="50" cy="88" r="33" fill="#00529F"/>
+    <path d="M17 88 Q50 55 83 88" stroke="#FEBE10" stroke-width="6" fill="none"/>
+    <path d="M17 88 Q50 121 83 88" stroke="#FEBE10" stroke-width="6" fill="none"/>
+    <text x="50" y="99" text-anchor="middle" font-family="Georgia,serif" font-size="26" font-weight="900" fill="#FEBE10" letter-spacing="-2">MCF</text>
+  </svg>`,
+
+  "برشلونة": `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="برشلونة">
+    <path d="M8 10 L92 10 L92 78 Q92 112 50 118 Q8 112 8 78 Z" fill="#A50044" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="11" y="13" width="39" height="45" fill="#ffffff"/>
+    <rect x="26" y="13" width="9" height="45" fill="#A50044"/>
+    <rect x="11" y="31" width="39" height="9" fill="#A50044"/>
+    <rect x="50" y="13" width="39" height="45" fill="#EDBB00"/>
+    <rect x="54" y="13" width="4" height="45" fill="#A50044"/>
+    <rect x="64" y="13" width="4" height="45" fill="#A50044"/>
+    <rect x="74" y="13" width="4" height="45" fill="#A50044"/>
+    <rect x="84" y="13" width="4" height="45" fill="#A50044"/>
+    <rect x="11" y="58" width="78" height="20" fill="#EDBB00"/>
+    <text x="50" y="73" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="900" fill="#000000">FCB</text>
+    <rect x="11" y="78" width="78" height="38" fill="#004D98"/>
+    <rect x="24" y="78" width="9" height="38" fill="#A50044"/>
+    <rect x="45" y="78" width="9" height="38" fill="#A50044"/>
+    <rect x="66" y="78" width="9" height="38" fill="#A50044"/>
+    <circle cx="50" cy="96" r="11" fill="#EDBB00" stroke="#000000" stroke-width="1.5"/>
+    <path d="M50 87 L53 94 L60 94 L54 98 L56 105 L50 101 L44 105 L46 98 L40 94 L47 94 Z" fill="#000000"/>
+  </svg>`,
+
+  "الأهلي السعودي": `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الأهلي السعودي">
+    <path d="M8 8 L92 8 L92 72 Q92 102 50 116 Q8 102 8 72 Z" fill="#0F7A3D" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+    <g transform="translate(50 34)" fill="#ffffff">
+      <rect x="-1.6" y="-13" width="3.2" height="20"/>
+      <ellipse cx="0" cy="-17" rx="3" ry="5"/>
+      <ellipse cx="-10" cy="-13" rx="9" ry="2.5" transform="rotate(-25 -10 -13)"/>
+      <ellipse cx="10" cy="-13" rx="9" ry="2.5" transform="rotate(25 10 -13)"/>
+      <ellipse cx="-8" cy="-7" rx="8" ry="2" transform="rotate(-45 -8 -7)"/>
+      <ellipse cx="8" cy="-7" rx="8" ry="2" transform="rotate(45 8 -7)"/>
+    </g>
+    <text x="22" y="52" font-family="Arial,sans-serif" font-size="7" fill="#ffffff" font-weight="bold">JED</text>
+    <text x="78" y="52" text-anchor="end" font-family="Arial,sans-serif" font-size="7" fill="#ffffff" font-weight="bold">1937</text>
+    <rect x="8" y="58" width="84" height="14" fill="#ffffff"/>
+    <text x="50" y="68" text-anchor="middle" font-family="Cairo,Arial,sans-serif" font-size="5.5" fill="#0F7A3D" font-weight="bold">وعبر الزمان سنمضي معاً</text>
+    <text x="50" y="91" text-anchor="middle" font-family="Cairo,Arial,sans-serif" font-size="15" fill="#ffffff" font-weight="900">الأهلي</text>
+    <text x="50" y="104" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#ffffff" font-weight="bold" letter-spacing="1">AL AHLI</text>
+  </svg>`,
+
+  "الهلال": `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="الهلال">
+    <g fill="#0033CC">
+      <rect x="6" y="4" width="18" height="112" rx="3"/>
+      <rect x="41" y="4" width="18" height="112" rx="3"/>
+      <rect x="76" y="4" width="18" height="112" rx="3"/>
+      <path d="M6 78 Q6 116 24 116 L24 102 Q16 102 16 82 Z"/>
+      <path d="M94 78 Q94 116 76 116 L76 102 Q84 102 84 82 Z"/>
+      <path d="M24 30 Q41 12 50 28 Q59 44 76 30 L76 42 Q59 56 50 40 Q41 24 24 42 Z"/>
+    </g>
+  </svg>`,
+
+  "النصر": `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="النصر">
+    <path d="M10 8 L90 8 L90 74 Q90 106 50 116 Q10 106 10 74 Z"
+          fill="#FFD200" stroke="#004B87" stroke-width="4" stroke-linejoin="round"/>
+    <g transform="translate(50 46)" fill="#004B87" opacity="0.92">
+      <path d="M-19 3 L-3 -6 L-1 -2 L-18 7 Z"/>
+      <path d="M19 3 L3 -6 L1 -2 L18 7 Z"/>
+      <rect x="-2.5" y="4" width="5" height="7" rx="1"/>
+    </g>
+    <g transform="translate(50 28)" fill="#004B87">
+      <rect x="-2" y="-12" width="4" height="20" rx="1.5"/>
+      <ellipse cx="0" cy="-16" rx="3.6" ry="5.5"/>
+      <path d="M0 -12 Q-13 -16 -17 -7 Q-8 -9 0 -5 Z"/>
+      <path d="M0 -12 Q13 -16 17 -7 Q8 -9 0 -5 Z"/>
+      <path d="M0 -6 Q-12 -6 -15 3 Q-6 -1 0 1 Z"/>
+      <path d="M0 -6 Q12 -6 15 3 Q6 -1 0 1 Z"/>
+    </g>
+    <rect x="13" y="60" width="74" height="22" fill="#004B87"/>
+    <text x="50" y="77" text-anchor="middle" font-family="Cairo,Arial,sans-serif"
+          font-size="15" font-weight="900" fill="#FFD200">النصر</text>
+    <text x="50" y="96" text-anchor="middle" font-family="Arial,sans-serif"
+          font-size="7" font-weight="700" fill="#004B87" letter-spacing="1.4">AL NASSR</text>
+  </svg>`
+};
+
+const META = {
+  "ريال مدريد":     {c:"#5b3f8c", l:"ر", crest:CRESTS["ريال مدريد"]},
+  "برشلونة":        {c:"#8a1c3c", l:"ب", crest:CRESTS["برشلونة"]},
+  "الأهلي السعودي": {c:"#1a7f4b", l:"أ", crest:CRESTS["الأهلي السعودي"]}
+};
+
+window.PLAYER_CLUBS = {};
+for (const [club, list] of Object.entries(clubs)) {
+  const m = META[club] || {c:"#5a6a8a", l:"؟", crest:""};
+  for (const [name, power, pos] of list) {
+    window.PLAYER_CLUBS[name] = {
+      club, power, pos: pos || "",
+      color: m.c, letter: m.l, crest: m.crest
+    };
+  }
+}
+
+const root=document.getElementById("wishes"),scene=document.getElementById("scene");
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||"";if(cls)e.className=cls;return e};
+
+for(const [club,list] of Object.entries(clubs)){
+  const grid=el("div","","wish");
+  for(const [name,power,pos] of list){
+    const btn=el("button",name);
+    btn.append(el("small","الطاقة "+power+(pos?"، "+pos:"")));
+    const info=btn.querySelector("small"),label=info.textContent;
+    document.addEventListener("squad",e=>info.textContent=e.detail.includes(name)?"وقّع مع الهلال ✓":label);
+    btn.onclick=()=>{
+      const shirt=el("div","الهلال","shirt");shirt.append(el("b",power),el("span",name));
+      const paper=el("div","عقد انتقال من "+club+" إلى الهلال","paper");paper.append(el("div",name,"sign"));
+      const close=el("button","تمام");close.onclick=()=>scene.close();
+      scene.replaceChildren(shirt,paper,el("p","🎉 "+name+" وقّع مع الهلال!","done"),close);
+      scene.showModal();
+      document.dispatchEvent(new CustomEvent("signed",{detail:name}));
+    };
+    grid.append(btn);
+  }
+  root.append(el("h3",club),grid);
+}
+})();
+</script>
+
+<!-- حقن الشعارات في قسم المباريات -->
+<script>
+(()=>{
+  const FALLBACK = `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 10 L92 10 L92 78 Q92 112 50 118 Q8 112 8 78 Z" fill="#5a6a8a" stroke="#fff" stroke-width="3"/>
+    <text x="50" y="78" text-anchor="middle" font-family="Arial" font-size="40" fill="#fff" font-weight="900">؟</text>
+  </svg>`;
+
+  document.querySelectorAll('.team .crest[data-club]').forEach(function(host){
+    const club = host.getAttribute('data-club');
+    const svg  = (window.CRESTS && window.CRESTS[club]) || '';
+    host.innerHTML = svg || FALLBACK;
+    host.removeAttribute('data-club');
+  });
+})();
+</script>
+
+<!-- التشكيلة والدكة + سوق الانتقالات -->
+<script>
+(()=>{
+const spots=[...document.querySelectorAll(".pitch .p")],bench=document.getElementById("bench");
+const transfersEl=document.getElementById("transfers");
+const base=spots.map(s=>s.querySelector("b").textContent);
+let line=[...base],signed=[];
+try{const s=JSON.parse(localStorage.getItem("squad"));if(s&&s.line.length===6){line=s.line;signed=s.signed}}catch(e){}
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text||"";return e};
+
+const HILAL_CREST = (window.CRESTS && window.CRESTS["الهلال"]) || "";
+const DEFAULT_CREST = `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg"><path d="M8 10 L92 10 L92 78 Q92 112 50 118 Q8 112 8 78 Z" fill="#5a6a8a" stroke="#fff" stroke-width="3"/><text x="50" y="75" text-anchor="middle" font-family="Arial" font-size="40" fill="#fff" font-weight="900">؟</text></svg>`;
+
+function emptyTransfers(){
+  const d=el("div");
+  d.className="tr-empty";
+  d.textContent="لسه مفيش انتقالات. اختار لاعب من الأمنيات ووقّعه مع الهلال ✨";
+  return d;
+}
+
+function buildCrest(html){
+  const wrap=document.createElement("span");
+  wrap.className="tr-crest";
+  wrap.setAttribute("aria-hidden","true");
+  wrap.innerHTML = html || DEFAULT_CREST;
+  return wrap;
+}
+
+function buildTransfer(name, info, idx, isNew){
+  const card=el("div");
+  card.className="transfer";
+  card.style.setProperty("--i",idx);
+
+  const head=el("div"); head.className="tr-head";
+  const nameEl=el("b",name); nameEl.className="tr-name";
+  if(isNew){ const dot=el("i"); dot.className="tr-dot"; nameEl.append(dot); }
+  const meta=el("span",(info.pos?info.pos+" · ":"")+"الطاقة "+(info.power||"—"));
+  meta.className="tr-meta";
+  head.append(nameEl,meta);
+
+  const flow=el("div"); flow.className="tr-flow";
+
+  const oldClub=el("div"); oldClub.className="tr-club";
+  oldClub.append(
+    buildCrest(info.crest),
+    el("span", info.club || "نادٍ آخر")
+  );
+
+  const arrow=el("div"); arrow.className="tr-arrow";
+  arrow.setAttribute("aria-hidden","true");
+  arrow.append(el("i"));
+
+  const newClub=el("div"); newClub.className="tr-club new";
+  newClub.append(
+    buildCrest(HILAL_CREST),
+    el("span","الهلال")
+  );
+
+  flow.append(oldClub,arrow,newClub);
+
+  const foot=el("div"); foot.className="tr-foot";
+  const bar=el("div"); bar.className="tr-bar";
+  const fill=el("i");
+  const pct=Math.max(0,Math.min(100,Number(info.power)||0));
+  fill.style.setProperty("--v",pct+"%");
+  bar.append(fill);
+  foot.append(el("span","الطاقة"),bar,el("b",String(info.power||"—")));
+
+  card.append(head,flow,foot);
+  return card;
+}
+
+function renderTransfers(list){
+  if(!transfersEl) return;
+  if(!list||!list.length){ transfersEl.replaceChildren(emptyTransfers()); return; }
+  const ordered=[...list].reverse();
+  transfersEl.replaceChildren(...ordered.map((name,i)=>{
+    const info=(window.PLAYER_CLUBS && window.PLAYER_CLUBS[name]) ||
+               {club:"نادٍ آخر",power:null,pos:"",crest:DEFAULT_CREST};
+    return buildTransfer(name,info,i,i===0);
+  }));
+}
+
+function remove(name){
+  signed=signed.filter(n=>n!==name);
+  const i=line.indexOf(name);
+  if(i>-1)line[i]=line.includes(base[i])?base.find(n=>!line.includes(n)):base[i];
+  show();
+}
+
+function show(){
+  try{localStorage.setItem("squad",JSON.stringify({line,signed}))}catch(e){}
+
+  spots.forEach((s,i)=>{
+    const bEl=s.querySelector("b");
+    const name=line[i];
+    bEl.textContent=name;
+    bEl.classList.toggle("sparkle", signed.includes(name));
+  });
+
+  const rows=[...base,...signed].filter(n=>signed.includes(n)||!line.includes(n)).map(name=>{
+    const row=el("div"),playing=line.includes(name);row.className="sub";
+    const nameEl=el("b", name+(playing?" (في التشكيلة)":""));
+    if(signed.includes(name)) nameEl.classList.add("sparkle");
+    row.append(nameEl);
+    if(!playing){
+      const pick=el("select");pick.setAttribute("aria-label","حط "+name+" مكان");
+      pick.append(new Option("حطه مكان…",""),...line.map((n,i)=>new Option(n,i)));
+      pick.onchange=()=>{line[pick.value]=name;show()};
+      row.append(pick);
+    }
+    if(signed.includes(name)){const x=el("button","امسحه");x.onclick=()=>remove(name);row.append(x)}
+    return row;
+  });
+  bench.replaceChildren(...(rows.length?rows:[el("p","الدكة فاضية. هات لاعب من الأمنيات.")]));
+
+  renderTransfers(signed);
+
+  document.dispatchEvent(new CustomEvent("squad",{detail:signed}));
+}
+
+document.addEventListener("signed",e=>{if(!signed.includes(e.detail))signed.push(e.detail);show()});
+show();
+})();
+</script>
+
+<!-- ظهور تدريجي عند التمرير -->
+<script>
+(()=>{
+const els=[...document.querySelectorAll("main > *")];
+if(!("IntersectionObserver" in window)) return;
+const io=new IntersectionObserver((entries,obs)=>{
+  entries.forEach(en=>{
+    if(!en.isIntersecting) return;
+    const el=en.target;
+    el.classList.add("in");
+    obs.unobserve(el);
+    setTimeout(()=>el.classList.remove("reveal","in"),820);
+  });
+},{threshold:.08,rootMargin:"0px 0px -40px 0px"});
+els.forEach(el=>{el.classList.add("reveal");io.observe(el)});
+setTimeout(()=>els.forEach(el=>el.classList.remove("reveal")),4000);
+})();
+</script>
+
+</body>
+</html>
